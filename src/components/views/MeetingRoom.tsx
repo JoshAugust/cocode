@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import { AlertTriangle, Check, X, ArrowRight } from 'lucide-react';
-import { useVibeStore } from '@/store/useVibeStore';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -11,14 +10,12 @@ function cn(...inputs: (string | undefined | null | false)[]) {
 }
 
 export default function MeetingRoom() {
-    const { resolveConflict } = useVibeStore();
     const [heroColor, setHeroColor] = useState('bg-slate-900');
     const [resolved, setResolved] = useState(false);
 
     const handleAccept = () => {
         setHeroColor('bg-purple-600'); // Neon Purple
         setResolved(true);
-        resolveConflict();
     };
 
     return (

@@ -1,49 +1,42 @@
 import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
 
 export type AppMode = 'WAR_ROOM' | 'BUILDER' | 'MEETING';
 
-interface ProjectMeta {
+interface OnlineUser {
+  oderId: string;
+  displayName: string;
+  photoURL: string;
+  cursor?: { x: number; y: number };
+  lastSeen: number;
+}
+
+interface Project {
+  id: string;
   name: string;
   vibe: string;
+  ownerId: string;
+  memberIds: string[];
+  status: 'PLANNING' | 'BUILDING' | 'MEETING';
 }
 
 interface VibeState {
   currentMode: AppMode;
-  projectMeta: ProjectMeta;
-  notifications: string[];
+  currentProject: Project | null;
+  onlineUsers: OnlineUser[];
   apiKey: string | null;
   setMode: (mode: AppMode) => void;
-  addNotification: (notification: string) => void;
-  resolveConflict: () => void; // For demo purpose
+  setCurrentProject: (project: Project | null) => void;
+  setOnlineUsers: (users: OnlineUser[]) => void;
   setApiKey: (key: string | null) => void;
 }
 
-export const useVibeStore = create<VibeState>()(
-  persist(
-    (set) => ({
-      currentMode: 'WAR_ROOM',
-      projectMeta: {
-        name: 'NeonFolio',
-        vibe: 'Cyberpunk',
-      },
-      notifications: [
-        'Conflict Detected: Header Color Mismatch',
-        'User B joined the session',
-      ],
-      apiKey: null,
-      setMode: (mode) => set({ currentMode: mode }),
-      addNotification: (notification) =>
-        set((state) => ({ notifications: [...state.notifications, notification] })),
-      resolveConflict: () => {
-        console.log('Resolving conflict...');
-      },
-      setApiKey: (key) => set({ apiKey: key }),
-    }),
-    {
-      name: 'vibe-storage',
-      storage: createJSONStorage(() => sessionStorage),
-      partialize: (state) => ({ apiKey: state.apiKey }), // Only persist API key
-    }
-  )
-);
+export const useVibeStore = create<VibeState>()((set) => ({
+  currentMode: 'WAR_ROOM',
+  currentProject: null,
+  onlineUsers: [],
+  apiKey: 'AIzaSyCuk7_VD8V-6USaE9AkfI8nqBNceKVXuN4', // Hardcoded as requested
+  setMode: (mode) => set({ currentMode: mode }),
+  setCurrentProject: (project) => set({ currentProject: project }),
+  setOnlineUsers: (users) => set({ onlineUsers: users }),
+  setApiKey: (key) => set({ apiKey: key }),
+}));
